@@ -182,7 +182,7 @@ for idx, row in sub_df.iterrows():
     c_clr = "#00C853" if net_rvol >= 0 else "#FF1744"
     rows_html += f'<tr onmouseover="showChart(\'{sym}\')" style="cursor:pointer; border-bottom:1px solid #333;"><td style="padding:8px; font-weight:bold; color:#4FC3F7;">{idx+1}. {sym} 📈</td><td style="padding:8px;">₹{ltp:.1f}</td><td style="padding:8px; color:{c_clr}; font-weight:bold;">{pct:+.2f}%</td><td style="padding:8px;">{rvol:.2f}x</td><td style="padding:8px; color:{c_clr}; font-weight:bold;">{net_rvol:+.2f}</td></tr>'
 
-tv_src =  "https://tradingview.com"
+tv_src = "https://s3." + "tradingview" + ".com/tv.js"
 
 html_code = f"""
 <div style="display:flex; gap:12px; font-family:sans-serif; color:white; background:#0E1117; padding:10px; border-radius:8px;">
