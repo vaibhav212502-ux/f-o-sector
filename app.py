@@ -75,7 +75,6 @@ def get_upstox_fno_instruments():
 @st.cache_data(ttl=60)
 def fetch_market_data(mode_selected, token):
     all_symbols = sorted(list(set(sym for syms in SECTORS_FNO.values() for sym in syms)))
-    
     if mode_selected == "Demo Mode (टेस्टिंग के लिए)" or not token:
         np.random.seed(42)
         rows = []
@@ -83,22 +82,14 @@ def fetch_market_data(mode_selected, token):
             pct_chg = round(np.random.uniform(-3.5, 4.5), 2)
             rvol = round(np.random.uniform(0.6, 5.2), 2)
             net_rvol = round(pct_chg * rvol, 2)
-            rows.append({
-                "Stock": sym,
-                "LTP": round(np.random.uniform(200, 4500), 1),
-                "% Change": pct_chg,
-                "RVOL": rvol,
-                "Net RVOL": net_rvol
-            })
+            rows.append({"Stock": sym, "LTP": round(np.random.uniform(200, 4500), 1), "% Change": pct_chg, "RVOL": rvol, "Net RVOL": net_rvol})
         return pd.DataFrame(rows), True
 
     inst_map = get_upstox_fno_instruments()
     valid_symbols = [s for s in all_symbols if s in inst_map]
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
-    
     end_date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
     start_date = (datetime.now() - timedelta(days=38)).strftime("%Y-%m-%d")
-    
     keys_list = [inst_map[s] for s in valid_symbols]
     live_data = {}
     for i in range(0, len(keys_list), 50):
@@ -114,12 +105,10 @@ def fetch_market_data(mode_selected, token):
         q_info = live_data.get(ikey) or live_data.get(ikey.replace("|", ":"))
         if not q_info:
             continue
-        
         ltp = q_info.get("last_price", 0)
         prev_close = q_info.get("ohlc", {}).get("close", ltp)
         today_vol = q_info.get("volume", 0)
         pct_chg = round(((ltp - prev_close) / prev_close) * 100, 2) if prev_close else 0.0
-
         h_url = f"https://upstox.com{ikey}/day/{end_date}/{start_date}"
         h_res = requests.get(h_url, headers=headers).json()
         candles = h_res.get("data", {}).get("candles", [])
@@ -129,15 +118,8 @@ def fetch_market_data(mode_selected, token):
             rvol = round(today_vol / avg_20d_vol, 2) if avg_20d_vol > 0 else 0.0
         else:
             rvol = 0.0
-
         net_rvol = round(pct_chg * rvol, 2)
-        rows.append({
-            "Stock": sym,
-            "LTP": ltp,
-            "% Change": pct_chg,
-            "RVOL": rvol,
-            "Net RVOL": net_rvol
-        })
+        rows.append({"Stock": sym, "LTP": ltp, "% Change": pct_chg, "RVOL": rvol, "Net RVOL": net_rvol})
     return pd.DataFrame(rows), False
 
 df_stocks, is_demo = fetch_market_data(mode, access_token)
@@ -157,26 +139,16 @@ for sec_name, sym_list in SECTORS_FNO.items():
         avg_net_rvol = round(sec_df["Net RVOL"].mean(), 2)
         up_count = int((sec_df["% Change"] > 0).sum())
         down_count = int((sec_df["% Change"] < 0).sum())
-        sector_records.append({
-            "Sector": sec_name,
-            "Avg Net RVOL": avg_net_rvol,
-            "Up": up_count,
-            "Down": down_count,
-            "Total F&O": len(sec_df)
-        })
+        sector_records.append({"Sector": sec_name, "Avg Net RVOL": avg_net_rvol, "Up": up_count, "Down": down_count, "Total F&O": len(sec_df)})
 
 df_sectors = pd.DataFrame(sector_records).sort_values(by="Avg Net RVOL", ascending=False).reset_index(drop=True)
-
 colors = ["#00C853" if val >= 0 else "#FF1744" for val in df_sectors["Avg Net RVOL"]]
 
-fig_sec = go.Figure(data=[
-    go.Bar(
-        x=df_sectors["Sector"],
-        y=df_sectors["Avg Net RVOL"],
-        marker_color=colors,
-        text=df_sectors["Avg Net RVOL"],
-        textposition="outside",
-        hovertemplate="<b>%{x}</b><br>Avg Net RVOL: %{y}<extra></extra>"
-    )
-])
-fig_sec.update_layout(
+fig_sec = go.Figure(data=[go.Bar(x=df_sectors["Sector"], y=df_sectors["Avg Net RVOL"], marker_color=colors, text=df_sectors["Avg Net RVOL"], textposition="outside")])
+fig_sec.update_layout(title="सभी 23 सेक्टर्स की रैंकिंग (Average Net RVOL के आधार पर)", xaxis_tickangle=-45, height=420)
+st.plotly_chart(fig_sec, use_container_width=True)
+
+st.markdown("---")
+st.subheader("🔍 सेक्टर के अंदर के शुद्ध F&O स्टॉक्स देखें")
+
+selected_sector = st.selectbox("जिस सेक्टर के स्टॉक्स देखने हैं उसे चुनें (सबसे मज़बूत सेक्टर सबसे ऊपर है):", options=df_sectors["Sector"].tolist(), index=0)
