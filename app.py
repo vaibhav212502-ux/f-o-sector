@@ -145,7 +145,9 @@ for sec_name, sym_list in SECTORS_FNO.items():
 
 df_sectors = pd.DataFrame(sector_records).sort_values(by="Avg Net RVOL", ascending=False).reset_index(drop=True)
 colors = ["#00C853" if val >= 0 else "#FF1744" for val in df_sectors["Avg Net RVOL"]]
-
+ist_now = datetime.utcnow() + timedelta(hours=5, minutes=30)
+status_dot = "🟢" if (not is_demo and 9 <= ist_now.hour <= 15) else "🔴"
+st.markdown(f"### 🕒 {ist_now.strftime('%d %b, %I:%M:%S %p')} {status_dot}")
 fig_sec = go.Figure(data=[go.Bar(x=df_sectors["Sector"], y=df_sectors["Avg Net RVOL"], marker_color=colors, text=df_sectors["Avg Net RVOL"], textposition="outside")])
 fig_sec.update_layout(title="सभी 23 सेक्टर्स की रैंकिंग (Average Net RVOL के आधार पर)", xaxis_tickangle=-45, height=400)
 st.plotly_chart(fig_sec, use_container_width=True)
