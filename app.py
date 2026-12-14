@@ -92,7 +92,7 @@ def fetch_market_data(mode_selected, token):
     end_date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
     start_date = (datetime.now() - timedelta(days=38)).strftime("%Y-%m-%d")
     keys_list = [inst_map[s] for s in valid_symbols]
-   live_data = {}
+    live_data = {}
     base_api = "https://api." + "upstox" + ".com/v2"
     for i in range(0, len(keys_list), 50):
         batch = ",".join(keys_list[i:i+50])
