@@ -152,3 +152,68 @@ st.plotly_chart(fig_sec, use_container_width=True)
 
 st.markdown("---")
 st.subheader("🔍 सेक्टर के अंदर के शुद्ध F&O स्टॉक्स देखें")
+selected_sector = st.selectbox("जिस सेक्टर के स्टॉक्स देखने हैं उसे चुनें (सबसे मज़बूत सेक्टर सबसे ऊपर है):", options=df_sectors["Sector"].tolist(), index=0)
+
+sec_info = df_sectors[df_sectors["Sector"] == selected_sector].iloc[0]
+sec_symbols = SECTORS_FNO[selected_sector]
+sub_df = df_stocks[df_stocks["Stock"].isin(sec_symbols)].sort_values(by="Net RVOL", ascending=False).reset_index(drop=True)
+
+col1, col2, col3 = st.columns(3)
+col1.metric("चुना गया सेक्टर", selected_sector)
+col2.metric("सेक्टर Avg Net RVOL", f"{sec_info['Avg Net RVOL']:+.2f}")
+col3.metric("F&O स्टॉक्स स्थिति", f"{sec_info['Up']} ↑  |  {sec_info['Down']} ↓  (कुल {sec_info['Total F&O']})")
+
+sub_sorted_chart = sub_df.sort_values(by="Net RVOL", ascending=True)
+bar_colors = ["#00C853" if v >= 0 else "#FF1744" for v in sub_sorted_chart["Net RVOL"]]
+
+fig_sub = go.Figure(data=[go.Bar(y=sub_sorted_chart["Stock"], x=sub_sorted_chart["Net RVOL"], orientation="h", marker_color=bar_colors, text=[f"{nr:+.2f} ({pc:+.2f}% | {rv}x)" for nr, pc, rv in zip(sub_sorted_chart["Net RVOL"], sub_sorted_chart["% Change"], sub_sorted_chart["RVOL"])], textposition="outside")])
+fig_sub.update_layout(title=f"{selected_sector} — शुद्ध F&O स्टॉक्स (Net RVOL के घटते क्रम में)", xaxis_title="Net RVOL (% Change × RVOL)", height=max(320, len(sub_df) * 28))
+st.plotly_chart(fig_sub, use_container_width=True)
+
+st.markdown(f"### 📋 {selected_sector} के स्टॉक्स (नाम पर माउस ले जाएं — बगल में 5-Min चार्ट खुलेगा)")
+
+rows_html = ""
+for idx, row in sub_df.iterrows():
+    sym = row["Stock"]
+    ltp = row["LTP"]
+    pct = row["% Change"]
+    rvol = row["RVOL"]
+    net_rvol = row["Net RVOL"]
+    c_clr = "#00C853" if net_rvol >= 0 else "#FF1744"
+    rows_html += f'<tr onmouseover="showChart(\'{sym}\')" style="cursor:pointer; border-bottom:1px solid #333;"><td style="padding:8px; font-weight:bold; color:#4FC3F7;">{idx+1}. {sym} 📈</td><td style="padding:8px;">₹{ltp:.1f}</td><td style="padding:8px; color:{c_clr}; font-weight:bold;">{pct:+.2f}%</td><td style="padding:8px;">{rvol:.2f}x</td><td style="padding:8px; color:{c_clr}; font-weight:bold;">{net_rvol:+.2f}</td></tr>'
+
+tv_src =  "https://tradingview.com"
+
+html_code = f"""
+<div style="display:flex; gap:12px; font-family:sans-serif; color:white; background:#0E1117; padding:10px; border-radius:8px;">
+  <div style="width:45%; max-height:500px; overflow-y:auto; border:1px solid #333; border-radius:6px;">
+    <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
+      <thead style="background:#1E222D; position:sticky; top:0;">
+        <tr><th style="padding:8px;">Stock</th><th style="padding:8px;">LTP</th><th style="padding:8px;">% Chg</th><th style="padding:8px;">RVOL</th><th style="padding:8px;">Net RVOL</th></tr>
+      </thead>
+      <tbody>{rows_html}</tbody>
+    </table>
+  </div>
+  <div style="width:55%; height:500px; border:1px solid #333; border-radius:6px; overflow:hidden; background:#131722;">
+    <div id="chart-header" style="padding:8px; background:#1E222D; font-weight:bold; font-size:13px; color:#00C853;">📊 किसी भी स्टॉक पर माउस ले जाएं (5-Min Live Chart)</div>
+    <div id="tv-chart-box" style="width:100%; height:460px;"></div>
+  </div>
+</div>
+<script type="text/javascript" src="{tv_src}"></script>
+<script>
+let currentSym = "";
+function showChart(symbol) {{
+  if (currentSym === symbol) return;
+  currentSym = symbol;
+  document.getElementById("chart-header").innerText = "📊 NSE:" + symbol + " — 5 Minute Live Chart";
+  document.getElementById("tv-chart-box").innerHTML = "";
+  new TradingView.widget({{
+    "autosize": true, "symbol": "NSE:" + symbol, "interval": "5",
+    "timezone": "Asia/Kolkata", "theme": "dark", "style": "1",
+    "locale": "in", "toolbar_bg": "#131722", "enable_publishing": false,
+    "hide_side_toolbar": false, "allow_symbol_change": true, "container_id": "tv-chart-box"
+  }});
+}}
+</script>
+"""
+components.html(html_code, height=530)
