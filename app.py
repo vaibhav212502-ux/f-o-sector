@@ -92,17 +92,17 @@ def fetch_market_data(mode_selected, token):
     end_date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
     start_date = (datetime.now() - timedelta(days=38)).strftime("%Y-%m-%d")
     keys_list = [inst_map[s] for s in valid_symbols]
-    live_data = {}
-base_api = "https://api." + "upstox" + ".com/v2"
-for i in range(0, len(keys_list), 50):
+   live_data = {}
+    base_api = "https://api." + "upstox" + ".com/v2"
+    for i in range(0, len(keys_list), 50):
         batch = ",".join(keys_list[i:i+50])
         q_url = f"{base_api}/market-quote/quotes?instrument_key={batch}"
         r = requests.get(q_url, headers=headers).json()
         if r.get("status") == "success":
             live_data.update(r.get("data", {}))
 
- rows = [] 
- for sym in valid_symbols:
+    rows = []
+    for sym in valid_symbols:
         ikey = inst_map[sym]
         q_info = live_data.get(ikey) or live_data.get(ikey.replace("|", ":"))
         if not q_info:
