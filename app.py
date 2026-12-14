@@ -94,7 +94,7 @@ def fetch_market_data(mode_selected, token):
     keys_list = [inst_map[s] for s in valid_symbols]
     live_data = {}
 base_api = "https://api." + "upstox" + ".com/v2"
-    for i in range(0, len(keys_list), 50):
+for i in range(0, len(keys_list), 50):
         batch = ",".join(keys_list[i:i+50])
         q_url = f"{base_api}/market-quote/quotes?instrument_key={batch}"
         r = requests.get(q_url, headers=headers).json()
