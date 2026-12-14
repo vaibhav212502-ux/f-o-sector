@@ -73,7 +73,7 @@ def get_upstox_fno_instruments():
     except Exception:
         return {}
 
-@st.cache_data(ttl=60)
+@st.cache_data(ttl=15)
 def fetch_market_data(mode_selected, token):
     all_symbols = sorted(list(set(sym for syms in SECTORS_FNO.values() for sym in syms)))
     if mode_selected == "Demo Mode (टेस्टिंग के लिए)" or not token:
@@ -175,7 +175,7 @@ st.markdown(f"### 📋 {selected_sector} के स्टॉक्स (नाम
 import json as _json
 
 # हर स्टॉक के लिए 5-मिनट कैंडल डेटा लाना (Upstox या Demo)
-@st.cache_data(ttl=60)
+@st.cache_data(ttl=15)
 def get_5min_candles_map(symbols_tuple, mode_sel, token):
     candles_dict = {}
     if mode_sel == "Demo Mode (टेस्टिंग के लिए)" or not token:
@@ -365,3 +365,7 @@ function showLiveChart(symbol) {{
 </script>
 """
 components.html(html_code, height=530)
+import time
+if mode == "Live Upstox API" and access_token:
+    time.sleep(15)
+    st.rerun()
