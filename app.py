@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import numpy as np
 import requests
@@ -61,9 +62,9 @@ if st.sidebar.button("🔄 डेटा रिफ्रेश करें"):
 
 @st.cache_data(ttl=3600)
 def get_upstox_fno_instruments():
-    url = "https://upstox.com"
+    inst_url = "https://" + "https://upstox.com"
     try:
-        res = requests.get(url, timeout=20)
+        res = requests.get(inst_url, timeout=20)
         data = json.loads(gzip.decompress(res.content))
         df = pd.DataFrame(data)
         fno_symbols = set(df[df['segment'] == 'NSE_FO']['underlying_symbol'].dropna().unique())
@@ -92,9 +93,10 @@ def fetch_market_data(mode_selected, token):
     start_date = (datetime.now() - timedelta(days=38)).strftime("%Y-%m-%d")
     keys_list = [inst_map[s] for s in valid_symbols]
     live_data = {}
+    base_api = "https://" + "https://upstox.com"
     for i in range(0, len(keys_list), 50):
         batch = ",".join(keys_list[i:i+50])
-        q_url = f"https://upstox.com{batch}"
+        q_url = f"{base_api}/market-quote/quotes?instrument_key={batch}"
         r = requests.get(q_url, headers=headers).json()
         if r.get("status") == "success":
             live_data.update(r.get("data", {}))
@@ -109,7 +111,7 @@ def fetch_market_data(mode_selected, token):
         prev_close = q_info.get("ohlc", {}).get("close", ltp)
         today_vol = q_info.get("volume", 0)
         pct_chg = round(((ltp - prev_close) / prev_close) * 100, 2) if prev_close else 0.0
-        h_url = f"https://upstox.com{ikey}/day/{end_date}/{start_date}"
+        h_url = f"{base_api}/historical-candle/{ikey}/day/{end_date}/{start_date}"
         h_res = requests.get(h_url, headers=headers).json()
         candles = h_res.get("data", {}).get("candles", [])
         if len(candles) >= 5:
@@ -145,30 +147,8 @@ df_sectors = pd.DataFrame(sector_records).sort_values(by="Avg Net RVOL", ascendi
 colors = ["#00C853" if val >= 0 else "#FF1744" for val in df_sectors["Avg Net RVOL"]]
 
 fig_sec = go.Figure(data=[go.Bar(x=df_sectors["Sector"], y=df_sectors["Avg Net RVOL"], marker_color=colors, text=df_sectors["Avg Net RVOL"], textposition="outside")])
-fig_sec.update_layout(title="सभी 23 सेक्टर्स की रैंकिंग (Average Net RVOL के आधार पर)", xaxis_tickangle=-45, height=420)
+fig_sec.update_layout(title="सभी 23 सेक्टर्स की रैंकिंग (Average Net RVOL के आधार पर)", xaxis_tickangle=-45, height=400)
 st.plotly_chart(fig_sec, use_container_width=True)
 
 st.markdown("---")
 st.subheader("🔍 सेक्टर के अंदर के शुद्ध F&O स्टॉक्स देखें")
-
-selected_sector = st.selectbox("जिस सेक्टर के स्टॉक्स देखने हैं उसे चुनें (सबसे मज़बूत सेक्टर सबसे ऊपर है):", options=df_sectors["Sector"].tolist(), index=0)
-sec_info = df_sectors[df_sectors["Sector"] == selected_sector].iloc[0]
-sec_symbols = SECTORS_FNO[selected_sector]
-sub_df = df_stocks[df_stocks["Stock"].isin(sec_symbols)].sort_values(by="Net RVOL", ascending=False).reset_index(drop=True)
-
-col1, col2, col3 = st.columns(3)
-col1.metric("चुना गया सेक्टर", selected_sector)
-col2.metric("सेक्टर Avg Net RVOL", f"{sec_info['Avg Net RVOL']:+.2f}")
-col3.metric("F&O स्टॉक्स स्थिति", f"{sec_info['Up']} ↑  |  {sec_info['Down']} ↓  (कुल {sec_info['Total F&O']})")
-
-sub_sorted_chart = sub_df.sort_values(by="Net RVOL", ascending=True)
-bar_colors = ["#00C853" if v >= 0 else "#FF1744" for v in sub_sorted_chart["Net RVOL"]]
-
-fig_sub = go.Figure(data=[go.Bar(y=sub_sorted_chart["Stock"], x=sub_sorted_chart["Net RVOL"], orientation="h", marker_color=bar_colors, text=[f"{nr:+.2f} ({pc:+.2f}% | {rv}x)" for nr, pc, rv in zip(sub_sorted_chart["Net RVOL"], sub_sorted_chart["% Change"], sub_sorted_chart["RVOL"])], textposition="outside")])
-fig_sub.update_layout(title=f"{selected_sector} — शुद्ध F&O स्टॉक्स (Net RVOL के घटते क्रम में)", xaxis_title="Net RVOL (% Change × RVOL)", height=max(320, len(sub_df) * 28))
-st.plotly_chart(fig_sub, use_container_width=True)
-
-st.markdown(f"### 📋 {selected_sector} के स्टॉक्स की पूरी टेबल")
-display_df = sub_df[["Stock", "LTP", "% Change", "RVOL", "Net RVOL"]].copy()
-display_df.index = display_df.index + 1
-st.dataframe(display_df, use_container_width=True)
