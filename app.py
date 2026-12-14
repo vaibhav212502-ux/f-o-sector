@@ -62,7 +62,7 @@ if st.sidebar.button("🔄 डेटा रिफ्रेश करें"):
 
 @st.cache_data(ttl=3600)
 def get_upstox_fno_instruments():
-    inst_url = "https://" + "https://upstox.com"
+    inst_url = "https://assets." + "upstox" + ".com/market-quote/instruments/exchange/NSE.json.gz"
     try:
         res = requests.get(inst_url, timeout=20)
         data = json.loads(gzip.decompress(res.content))
@@ -93,7 +93,7 @@ def fetch_market_data(mode_selected, token):
     start_date = (datetime.now() - timedelta(days=38)).strftime("%Y-%m-%d")
     keys_list = [inst_map[s] for s in valid_symbols]
     live_data = {}
-    base_api = "https://" + "https://upstox.com"
+   base_api = "https://api." + "upstox" + ".com/v2"
     for i in range(0, len(keys_list), 50):
         batch = ",".join(keys_list[i:i+50])
         q_url = f"{base_api}/market-quote/quotes?instrument_key={batch}"
