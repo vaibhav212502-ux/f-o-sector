@@ -192,7 +192,16 @@ def get_5min_candles_map(symbols_tuple, mode_sel, token):
                 v = int(np.random.uniform(50000, 400000))
                 c_list.append({"time": base_ts + m * 300, "open": o, "high": h, "low": l, "close": c, "volume": v})
                 price = c
-            candles_dict[sym] = c_list
+            prev_day_c = c_list[-150:-75]
+            high_candle = max(prev_day_c, key=lambda x: x["high"])
+            low_candle = min(prev_day_c, key=lambda x: x["low"])
+            candles_dict[sym] = {
+                "candles": c_list,
+                "pdh": high_candle["high"],
+                "pdh_time": high_candle["time"],
+                "pdl": low_candle["low"],
+                "pdl_time": low_candle["time"]
+            }
         return candles_dict
 
     inst_map = get_upstox_fno_instruments()
@@ -232,7 +241,26 @@ def get_5min_candles_map(symbols_tuple, mode_sel, token):
                     "close": round(float(row_c["close"]), 2),
                     "volume": int(row_c["volume"])
                 })
-            candles_dict[sym] = c_list
+            df_5m["date_only"] = df_5m.index.date
+            unique_dates = sorted(df_5m["date_only"].unique())
+            today_date = datetime.now().date()
+            past_dates = [d for d in unique_dates if d < today_date]
+            if past_dates:
+                last_trading_day = past_dates[-1]
+                prev_df = df_5m[df_5m["date_only"] == last_trading_day]
+                pdh = round(float(prev_df["high"].max()), 2)
+                pdh_time = int(prev_df["high"].idxmax().timestamp())
+                pdl = round(float(prev_df["low"].min()), 2)
+                pdl_time = int(prev_df["low"].idxmin().timestamp())
+            else:
+                pdh, pdh_time, pdl, pdl_time = None, None, None, None
+            candles_dict[sym] = {
+                "candles": c_list,
+                "pdh": pdh,
+                "pdh_time": pdh_time,
+                "pdl": pdl,
+                "pdl_time": pdl_time
+            }
     return candles_dict
 
 candles_json_str = _json.dumps(get_5min_candles_map(tuple(sub_df["Stock"].tolist()), mode, access_token))
@@ -272,6 +300,8 @@ const allCandles = {candles_json_str};
 let chartObj = null;
 let candleSeries = null;
 let volSeries = null;
+let pdhRaySeries = null;
+let pdlRaySeries = null;
 let activeSym = "";
 
 function initChart() {{
@@ -291,20 +321,45 @@ function initChart() {{
     color: '#26a69a', priceFormat: {{ type: 'volume' }}, priceScaleId: ''
   }});
   volSeries.priceScale().applyOptions({{ scaleMargins: {{ top: 0.8, bottom: 0 }} }});
+
+  pdhRaySeries = chartObj.addLineSeries({{
+    color: '#00C853', lineWidth: 2, lastValueVisible: true, priceLineVisible: false, title: 'Prev High'
+  }});
+  pdlRaySeries = chartObj.addLineSeries({{
+    color: '#FF1744', lineWidth: 2, lastValueVisible: true, priceLineVisible: false, title: 'Prev Low'
+  }});
 }}
 
 function showLiveChart(symbol) {{
   if (activeSym === symbol) return;
   activeSym = symbol;
   if (!chartObj) initChart();
+
   document.getElementById("chart-header").innerText = "📊 NSE:" + symbol + " — पिछले 5 दिन + आज का लाइव 5-Min चार्ट";
-  const data = allCandles[symbol] || [];
+  const item = allCandles[symbol] || {{ candles: [], pdh: null, pdl: null }};
+  const data = item.candles || [];
   candleSeries.setData(data);
   volSeries.setData(data.map(d => ({{
     time: d.time,
     value: d.volume,
     color: d.close >= d.open ? 'rgba(0, 200, 83, 0.45)' : 'rgba(255, 23, 68, 0.45)'
   }})));
+
+  if (data.length > 0 && item.pdh !== null && item.pdh_time !== null) {{
+    const endTime = data[data.length - 1].time;
+    const rayHighData = data.filter(d => d.time >= item.pdh_time).map(d => ({{ time: d.time, value: item.pdh }}));
+    pdhRaySeries.setData(rayHighData);
+  }} else {{
+    pdhRaySeries.setData([]);
+  }}
+
+  if (data.length > 0 && item.pdl !== null && item.pdl_time !== null) {{
+    const rayLowData = data.filter(d => d.time >= item.pdl_time).map(d => ({{ time: d.time, value: item.pdl }}));
+    pdlRaySeries.setData(rayLowData);
+  }} else {{
+    pdlRaySeries.setData([]);
+  }}
+
   chartObj.timeScale().fitContent();
 }}
 </script>
