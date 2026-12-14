@@ -152,3 +152,23 @@ st.markdown("---")
 st.subheader("🔍 सेक्टर के अंदर के शुद्ध F&O स्टॉक्स देखें")
 
 selected_sector = st.selectbox("जिस सेक्टर के स्टॉक्स देखने हैं उसे चुनें (सबसे मज़बूत सेक्टर सबसे ऊपर है):", options=df_sectors["Sector"].tolist(), index=0)
+sec_info = df_sectors[df_sectors["Sector"] == selected_sector].iloc[0]
+sec_symbols = SECTORS_FNO[selected_sector]
+sub_df = df_stocks[df_stocks["Stock"].isin(sec_symbols)].sort_values(by="Net RVOL", ascending=False).reset_index(drop=True)
+
+col1, col2, col3 = st.columns(3)
+col1.metric("चुना गया सेक्टर", selected_sector)
+col2.metric("सेक्टर Avg Net RVOL", f"{sec_info['Avg Net RVOL']:+.2f}")
+col3.metric("F&O स्टॉक्स स्थिति", f"{sec_info['Up']} ↑  |  {sec_info['Down']} ↓  (कुल {sec_info['Total F&O']})")
+
+sub_sorted_chart = sub_df.sort_values(by="Net RVOL", ascending=True)
+bar_colors = ["#00C853" if v >= 0 else "#FF1744" for v in sub_sorted_chart["Net RVOL"]]
+
+fig_sub = go.Figure(data=[go.Bar(y=sub_sorted_chart["Stock"], x=sub_sorted_chart["Net RVOL"], orientation="h", marker_color=bar_colors, text=[f"{nr:+.2f} ({pc:+.2f}% | {rv}x)" for nr, pc, rv in zip(sub_sorted_chart["Net RVOL"], sub_sorted_chart["% Change"], sub_sorted_chart["RVOL"])], textposition="outside")])
+fig_sub.update_layout(title=f"{selected_sector} — शुद्ध F&O स्टॉक्स (Net RVOL के घटते क्रम में)", xaxis_title="Net RVOL (% Change × RVOL)", height=max(320, len(sub_df) * 28))
+st.plotly_chart(fig_sub, use_container_width=True)
+
+st.markdown(f"### 📋 {selected_sector} के स्टॉक्स की पूरी टेबल")
+display_df = sub_df[["Stock", "LTP", "% Change", "RVOL", "Net RVOL"]].copy()
+display_df.index = display_df.index + 1
+st.dataframe(display_df, use_container_width=True)
