@@ -180,11 +180,11 @@ def get_5min_candles_map(symbols_tuple, mode_sel, token):
     candles_dict = {}
     if mode_sel == "Demo Mode (टेस्टिंग के लिए)" or not token:
         np.random.seed(101)
-        base_ts = int(datetime.now().replace(hour=9, minute=15, second=0, microsecond=0).timestamp())
+        base_ts = int((datetime.now() - timedelta(days=5)).replace(hour=9, minute=15, second=0, microsecond=0).timestamp())
         for idx_s, sym in enumerate(symbols_tuple):
             price = 300.0 + idx_s * 50
             c_list = []
-            for m in range(75):
+            for m in range(375):
                 o = round(price + np.random.uniform(-2, 2), 2)
                 c = round(o + np.random.uniform(-3, 3.5), 2)
                 h = round(max(o, c) + np.random.uniform(0.5, 2), 2)
@@ -198,33 +198,41 @@ def get_5min_candles_map(symbols_tuple, mode_sel, token):
     inst_map = get_upstox_fno_instruments()
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     base_api = "https://api." + "upstox" + ".com/v2"
+    to_dt = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    from_dt = (datetime.now() - timedelta(days=8)).strftime("%Y-%m-%d")
+
     for sym in symbols_tuple:
         ikey = inst_map.get(sym)
         if not ikey:
             continue
-        url_5m = f"{base_api}/historical-candle/intraday/{ikey}/1minute"
+        all_raw = []
         try:
-            r = requests.get(url_5m, headers=headers, timeout=10).json()
-            raw_c = r.get("data", {}).get("candles", [])
-            if raw_c:
-                # 1-मिनट कैंडल्स को 5-मिनट कैंडल्स में बदलना
-                df_c = pd.DataFrame(raw_c, columns=["dt", "open", "high", "low", "close", "volume", "oi"])
-                df_c["dt"] = pd.to_datetime(df_c["dt"])
-                df_c = df_c.sort_values("dt").set_index("dt")
-                df_5m = df_c.resample("5min").agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}).dropna()
-                c_list = []
-                for ts, row_c in df_5m.iterrows():
-                    c_list.append({
-                        "time": int(ts.timestamp()),
-                        "open": round(float(row_c["open"]), 2),
-                        "high": round(float(row_c["high"]), 2),
-                        "low": round(float(row_c["low"]), 2),
-                        "close": round(float(row_c["close"]), 2),
-                        "volume": int(row_c["volume"])
-                    })
-                candles_dict[sym] = c_list
+            r_hist = requests.get(f"{base_api}/historical-candle/{ikey}/1minute/{to_dt}/{from_dt}", headers=headers, timeout=10).json()
+            all_raw.extend(r_hist.get("data", {}).get("candles", []))
         except Exception:
             pass
+        try:
+            r_intra = requests.get(f"{base_api}/historical-candle/intraday/{ikey}/1minute", headers=headers, timeout=10).json()
+            all_raw.extend(r_intra.get("data", {}).get("candles", []))
+        except Exception:
+            pass
+
+        if all_raw:
+            df_c = pd.DataFrame(all_raw, columns=["dt", "open", "high", "low", "close", "volume", "oi"])
+            df_c["dt"] = pd.to_datetime(df_c["dt"])
+            df_c = df_c.drop_duplicates(subset=["dt"]).sort_values("dt").set_index("dt")
+            df_5m = df_c.resample("5min").agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}).dropna()
+            c_list = []
+            for ts, row_c in df_5m.iterrows():
+                c_list.append({
+                    "time": int(ts.timestamp()),
+                    "open": round(float(row_c["open"]), 2),
+                    "high": round(float(row_c["high"]), 2),
+                    "low": round(float(row_c["low"]), 2),
+                    "close": round(float(row_c["close"]), 2),
+                    "volume": int(row_c["volume"])
+                })
+            candles_dict[sym] = c_list
     return candles_dict
 
 candles_json_str = _json.dumps(get_5min_candles_map(tuple(sub_df["Stock"].tolist()), mode, access_token))
@@ -240,9 +248,10 @@ for idx, row in sub_df.iterrows():
     rows_html += f'<tr onmouseover="showLiveChart(\'{sym}\')" style="cursor:pointer; border-bottom:1px solid #2B2B43;"><td style="padding:9px; font-weight:bold; color:#4FC3F7;">{idx+1}. {sym} 📈</td><td style="padding:9px;">₹{ltp:.1f}</td><td style="padding:9px; color:{c_clr}; font-weight:bold;">{pct:+.2f}%</td><td style="padding:9px;">{rvol:.2f}x</td><td style="padding:9px; color:{c_clr}; font-weight:bold;">{net_rvol:+.2f}</td></tr>'
 
 lw_src = "https://unpkg." + "com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"
+
 html_code = f"""
 <div style="display:flex; gap:12px; font-family:sans-serif; color:white; background:#0E1117; padding:10px; border-radius:8px;">
-  <div style="width:43%; max-height:480px; overflow-y:auto; border:1px solid #2B2B43; border-radius:6px;">
+  <div style="width:42%; max-height:500px; overflow-y:auto; border:1px solid #2B2B43; border-radius:6px;">
     <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
       <thead style="background:#1E222D; position:sticky; top:0;">
         <tr><th style="padding:9px;">Stock</th><th style="padding:9px;">LTP</th><th style="padding:9px;">% Chg</th><th style="padding:9px;">RVOL</th><th style="padding:9px;">Net RVOL</th></tr>
@@ -250,11 +259,11 @@ html_code = f"""
       <tbody>{rows_html}</tbody>
     </table>
   </div>
-  <div style="width:57%; height:480px; border:1px solid #2B2B43; border-radius:6px; overflow:hidden; background:#131722;">
+  <div style="width:58%; height:500px; border:1px solid #2B2B43; border-radius:6px; overflow:hidden; background:#131722;">
     <div id="chart-header" style="padding:8px 12px; background:#1E222D; font-weight:bold; font-size:13px; color:#00C853;">
-      📊 किसी भी स्टॉक पर माउस ले जाएं (Zero-Delay 5-Min Candle + Volume Chart)
+      📊 स्टॉक पर माउस ले जाएं (पिछले 5 दिन + आज का लाइव 5-Min चार्ट)
     </div>
-    <div id="lw-chart-box" style="width:100%; height:440px;"></div>
+    <div id="lw-chart-box" style="width:100%; height:460px;"></div>
   </div>
 </div>
 <script src="{lw_src}"></script>
@@ -269,7 +278,7 @@ function initChart() {{
   const box = document.getElementById("lw-chart-box");
   chartObj = LightweightCharts.createChart(box, {{
     width: box.clientWidth,
-    height: 440,
+    height: 460,
     layout: {{ background: {{ color: '#131722' }}, textColor: '#D9D9D9' }},
     grid: {{ vertLines: {{ color: '#1E222D' }}, horzLines: {{ color: '#1E222D' }} }},
     timeScale: {{ timeVisible: true, secondsVisible: false }}
@@ -288,7 +297,7 @@ function showLiveChart(symbol) {{
   if (activeSym === symbol) return;
   activeSym = symbol;
   if (!chartObj) initChart();
-  document.getElementById("chart-header").innerText = "📊 NSE:" + symbol + " — Real-Time 5-Min Candle & Volume";
+  document.getElementById("chart-header").innerText = "📊 NSE:" + symbol + " — पिछले 5 दिन + आज का लाइव 5-Min चार्ट";
   const data = allCandles[symbol] || [];
   candleSeries.setData(data);
   volSeries.setData(data.map(d => ({{
@@ -300,4 +309,4 @@ function showLiveChart(symbol) {{
 }}
 </script>
 """
-components.html(html_code, height=510)
+components.html(html_code, height=530)
