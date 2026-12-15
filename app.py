@@ -37,7 +37,7 @@ import io
 
 NSE_INDEX_EXACT = {
     "AUTO": ["ind_niftyautolist.csv"],
-    "PVT BANK": ["ind_nifty_privatebanklist.csv", "ind_niftypvtbanklist.csv"],
+    "PVT BANK": ["ind_nifty_privatebanklist.csv"],
     "FINNIFTY": ["ind_niftyfinancelist.csv"],
     "REALTY": ["ind_niftyrealtylist.csv"],
     "BANKNIFTY": ["ind_niftybanklist.csv"],
@@ -48,36 +48,49 @@ NSE_INDEX_EXACT = {
     "OIL & GAS": ["ind_niftyoilgaslist.csv"],
     "MIDCAP": ["ind_niftymidcapselectlist.csv"],
     "SERVICES": ["ind_niftyservicelist.csv"],
-    "CAPITAL MRKT": ["ind_niftycapitalmarketslist.csv", "ind_niftycapitalmarketlist.csv"],
+    "CAPITAL MRKT": ["ind_niftycapitalmarketslist.csv"],
     "FMCG": ["ind_niftyfmcglist.csv"],
     "COMMODITIES": ["ind_niftycommoditieslist.csv"],
     "HEALTHCARE": ["ind_niftyhealthcarelist.csv"],
-    "DEFENCE": ["ind_niftyindiadefencelist.csv", "ind_niftydefencelist.csv"],
+    "DEFENCE": ["ind_niftyindiadefencelist.csv"],
     "CONSR DURBL": ["ind_niftyconsumerdurableslist.csv"],
     "ENERGY": ["ind_niftyenergylist.csv"],
     "PHARMA": ["ind_niftypharmalist.csv"],
-    "CHEMICALS": ["ind_niftychemicalslist.csv", "ind_niftyindiachemicalslist.csv"],
+    "CHEMICALS": ["ind_niftychemicalslist.csv"],
     "METAL": ["ind_niftymetallist.csv"],
     "IT": ["ind_niftyitlist.csv"]
 }
 
 FALLBACK_SECTORS = {
+    "AUTO": ["M&M", "MARUTI", "BAJAJ-AUTO", "TATAMOTORS", "EICHERMOT", "TVSMOTOR", "HEROMOTOCO", "ASHOKLEY", "BHARATFORG", "MOTHERSON", "BALKRISIND", "MRF", "BOSCHLTD", "EXIDEIND", "TIINDIA"],
+    "PVT BANK": ["HDFCBANK", "ICICIBANK", "AXISBANK", "KOTAKBANK", "INDUSINDBK", "FEDERALBNK", "IDFCFIRSTB", "BANDHANBNK", "RBLBANK", "CUB"],
+    "FINNIFTY": ["HDFCBANK", "ICICIBANK", "SBIN", "KOTAKBANK", "AXISBANK", "BAJFINANCE", "BAJAJFINSV", "JIOFIN", "SHRIRAMFIN", "CHOLAFIN", "SBILIFE", "HDFCLIFE", "ICICIPRULI", "ICICIGI", "SBICARD", "MUTHOOTFIN", "PFC", "RECLTD", "LICHSGFIN", "HDFCAMC"],
+    "REALTY": ["DLF", "LODHA", "GODREJPROP", "OBEROIRLTY", "PHOENIXLTD", "PRESTIGE", "BRIGADE", "SOBHA"],
+    "BANKNIFTY": ["HDFCBANK", "ICICIBANK", "SBIN", "KOTAKBANK", "AXISBANK", "INDUSINDBK", "BANKBARODA", "PNB", "FEDERALBNK", "AUBANK", "IDFCFIRSTB", "CANBK"],
+    "CONSUMPTION": ["BHARTIARTL", "ITC", "HINDUNILVR", "M&M", "MARUTI", "TITAN", "ASIANPAINT", "BAJAJ-AUTO", "NESTLEIND", "TRENT", "ETERNAL", "VBL", "BRITANNIA", "TATACONSUM", "APOLLOHOSP", "INDHOTEL", "DLF", "INDIGO", "EICHERMOT", "TVSMOTOR", "HAVELLS", "GODREJCP", "DABUR", "MARICO", "COLPAL", "PAGEIND", "JUBLFOOD", "NAUKRI", "DMART"],
     "NIFTY": ["RELIANCE", "TCS", "HDFCBANK", "ICICIBANK", "BHARTIARTL", "INFY", "SBIN", "LICI", "ITC", "HINDUNILVR", "LT", "BAJFINANCE", "HCLTECH", "MARUTI", "SUNPHARMA", "ADANIENT", "KOTAKBANK", "TITAN", "ONGC", "TATAMOTORS", "NTPC", "AXISBANK", "ADANIPORTS", "ULTRACEMCO", "ASIANPAINT", "COALINDIA", "BAJAJFINSV", "BAJAJ-AUTO", "POWERGRID", "NESTLEIND", "WIPRO", "M&M", "IOC", "JIOFIN", "HAL", "DLF", "BEL", "VBL", "TRENT", "ETERNAL", "JSWSTEEL", "TATASTEEL", "SIEMENS", "GRASIM", "TECHM", "HINDALCO", "SBILIFE", "HDFCLIFE", "DRREDDY", "CIPLA"],
-    "PVT BANK": ["HDFCBANK", "ICICIBANK", "AXISBANK", "KOTAKBANK", "INDUSINDBK", "FEDERALBNK", "AUBANK", "IDFCFIRSTB", "BANDHANBNK", "RBLBANK"],
+    "INFRA": ["RELIANCE", "BHARTIARTL", "LT", "NTPC", "ULTRACEMCO", "ADANIPORTS", "ONGC", "POWERGRID", "INDIGO", "GRASIM", "DLF", "BPCL", "IOC", "GAIL", "TATAPOWER", "SIEMENS", "ABB", "CUMMINSIND", "AMBUJACEM", "SHREECEM", "APOLLOHOSP", "MAXHEALTH", "INDUSTOWER", "CONCOR", "IRCTC"],
+    "PSU BANK": ["SBIN", "BANKBARODA", "PNB", "CANBK", "UNIONBANK", "INDIANB", "BANKINDIA"],
+    "OIL & GAS": ["RELIANCE", "ONGC", "IOC", "BPCL", "GAIL", "HINDPETRO", "PETRONET", "IGL", "MGL", "ATGL", "OIL", "GSPL"],
     "MIDCAP": ["PERSISTENT", "COFORGE", "MPHASIS", "DIXON", "POLYCAB", "ASTRAL", "SUPREMEIND", "VOLTAS", "CUMMINSIND", "BHEL", "ASHOKLEY", "FEDERALBNK", "AUBANK", "IDFCFIRSTB", "LUPIN", "AUROPHARMA", "MAXHEALTH", "OBEROIRLTY", "PRESTIGE", "PETRONET", "PIIND", "SRF", "UPL", "CONCOR", "INDHOTEL"],
-    "CAPITAL MRKT": ["BSE", "MCX", "CDSL", "ANGELONE", "CAMS", "HDFCAMC", "IEX", "NUVAMA", "360ONE"],
+    "SERVICES": ["HDFCBANK", "ICICIBANK", "BHARTIARTL", "TCS", "INFY", "SBIN", "KOTAKBANK", "AXISBANK", "BAJFINANCE", "HCLTECH", "ADANIPORTS", "INDIGO", "ETERNAL", "NAUKRI", "IRCTC", "INDHOTEL", "MAXHEALTH", "APOLLOHOSP", "DMART", "DELHIVERY"],
+    "CAPITAL MRKT": ["BSE", "MCX", "CDSL", "ANGELONE", "CAMS", "HDFCAMC", "IEX", "NUVAMA", "360ONE", "KFINTECH"],
+    "FMCG": ["ITC", "HINDUNILVR", "NESTLEIND", "VBL", "BRITANNIA", "TATACONSUM", "GODREJCP", "DABUR", "MARICO", "COLPAL", "UBL", "UNITDSPR", "RADICO"],
+    "COMMODITIES": ["RELIANCE", "ULTRACEMCO", "JSWSTEEL", "TATASTEEL", "HINDALCO", "VEDL", "JINDALSTEL", "COALINDIA", "GRASIM", "AMBUJACEM", "ACC", "SHREECEM", "SRF", "PIIND", "UPL", "ONGC", "NMDC", "NATIONALUM", "SAIL", "HINDZINC", "DALBHARAT", "RAMCOCEM", "JKCEMENT", "TATACHEM", "DEEPAKNTR", "NAVINFLUOR", "COROMANDEL", "CHAMBLFERT"],
+    "HEALTHCARE": ["SUNPHARMA", "CIPLA", "DRREDDY", "DIVISLAB", "APOLLOHOSP", "MAXHEALTH", "LUPIN", "AUROPHARMA", "TORNTPHARM", "ZYDUSLIFE", "ALKEM", "BIOCON", "GLENMARK", "LAURUSLABS", "SYNGENE", "FORTIS"],
     "DEFENCE": ["HAL", "BEL", "MAZDOCK", "BDL", "SOLARINDS", "BHARATFORG", "ASTRAMICRO", "COCHINSHIP", "GRSE"],
-    "CHEMICALS": ["SRF", "DEEPAKNTR", "PIIND", "UPL", "NAVINFLUOR", "ATUL", "AARTIIND", "TATACHEM", "COROMANDEL", "CHAMBLFERT", "GNFC", "FLUOROCHEM"]
+    "CONSR DURBL": ["TITAN", "DIXON", "HAVELLS", "VOLTAS", "BLUESTARCO", "CROMPTON", "KALYANKJIL", "BATAINDIA", "AMBER", "KAYNES", "PGEL"],
+    "ENERGY": ["RELIANCE", "NTPC", "ONGC", "POWERGRID", "COALINDIA", "BPCL", "IOC", "GAIL", "TATAPOWER", "ADANIGREEN", "ADANIENSOL", "JSWENERGY", "NHPC", "SJVN", "TORNTPOWER", "PETRONET", "HINDPETRO", "OIL"],
+    "PHARMA": ["SUNPHARMA", "CIPLA", "DRREDDY", "DIVISLAB", "LUPIN", "AUROPHARMA", "TORNTPHARM", "ZYDUSLIFE", "ALKEM", "BIOCON", "GLENMARK", "LAURUSLABS", "IPCALAB", "GRANULES"],
+    "CHEMICALS": ["SRF", "DEEPAKNTR", "PIIND", "UPL", "NAVINFLUOR", "ATUL", "AARTIIND", "TATACHEM", "COROMANDEL", "CHAMBLFERT", "GNFC", "FLUOROCHEM", "CLEAN"],
+    "METAL": ["JSWSTEEL", "TATASTEEL", "HINDALCO", "VEDL", "JINDALSTEL", "ADANIENT", "NMDC", "NATIONALUM", "SAIL", "HINDZINC", "APLAPOLLO", "WELCORP"],
+    "IT": ["TCS", "INFY", "HCLTECH", "WIPRO", "TECHM", "LTIM", "PERSISTENT", "COFORGE", "MPHASIS", "OFSS", "KPITTECH", "TATAELXSI", "CYIENT"]
 }
 
 @st.cache_data(ttl=86400)
 def load_live_nse_sectors():
     csv_base = "https://www." + "niftyindices" + ".com/IndexConstituent/"
-    hdrs = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept": "text/csv,text/plain,/",
-        "Referer": "https://www." + "niftyindices" + ".com/"
-    }
+    hdrs = {"User-Agent": "Mozilla/5.0"}
     result = dict()
     for sec, csv_list in NSE_INDEX_EXACT.items():
         syms = list()
