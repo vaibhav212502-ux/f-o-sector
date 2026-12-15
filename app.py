@@ -36,35 +36,35 @@ if not st.session_state.authenticated:
 import io
 
 NSE_INDEX_EXACT = {
-    "AUTO": ("NIFTY AUTO", "ind_niftyautolist.csv"),
-    "PVT BANK": ("NIFTY PVT BANK", "ind_nifty_privatebanklist.csv"),
-    "FINNIFTY": ("NIFTY FIN SERVICE", "ind_niftyfinancelist.csv"),
-    "REALTY": ("NIFTY REALTY", "ind_niftyrealtylist.csv"),
-    "BANKNIFTY": ("NIFTY BANK", "ind_niftybanklist.csv"),
-    "CONSUMPTION": ("NIFTY CONSUMPTION", "ind_niftyconsumptionlist.csv"),
-    "NIFTY": ("NIFTY 50", "ind_nifty50list.csv"),
-    "INFRA": ("NIFTY INFRA", "ind_niftyinfralist.csv"),
-    "PSU BANK": ("NIFTY PSU BANK", "ind_niftypsubanklist.csv"),
-    "OIL & GAS": ("NIFTY OIL & GAS", "ind_niftyoilgaslist.csv"),
-    "MIDCAP": ("NIFTY MIDCAP SELECT", "ind_niftymidcapselectlist.csv"),
-    "SERVICES": ("NIFTY SERV SECTOR", "ind_niftyservicelist.csv"),
-    "CAPITAL MRKT": ("NIFTY CAPITAL MARKETS", "ind_niftycapitalmarketslist.csv"),
-    "FMCG": ("NIFTY FMCG", "ind_niftyfmcglist.csv"),
-    "COMMODITIES": ("NIFTY COMMODITIES", "ind_niftycommoditieslist.csv"),
-    "HEALTHCARE": ("NIFTY HEALTHCARE", "ind_niftyhealthcarelist.csv"),
-    "DEFENCE": ("NIFTY INDIA DEFENCE", "ind_niftyindiadefencelist.csv"),
-    "CONSR DURBL": ("NIFTY CONSR DURBL", "ind_niftyconsumerdurableslist.csv"),
-    "ENERGY": ("NIFTY ENERGY", "ind_niftyenergylist.csv"),
-    "PHARMA": ("NIFTY PHARMA", "ind_niftypharmalist.csv"),
-    "CHEMICALS": ("NIFTY CHEMICALS", "ind_niftychemicalslist.csv"),
-    "METAL": ("NIFTY METAL", "ind_niftymetallist.csv"),
-    "IT": ("NIFTY IT", "ind_niftyitlist.csv")
+    "AUTO": ["ind_niftyautolist.csv"],
+    "PVT BANK": ["ind_nifty_privatebanklist.csv", "ind_niftypvtbanklist.csv"],
+    "FINNIFTY": ["ind_niftyfinancelist.csv"],
+    "REALTY": ["ind_niftyrealtylist.csv"],
+    "BANKNIFTY": ["ind_niftybanklist.csv"],
+    "CONSUMPTION": ["ind_niftyconsumptionlist.csv"],
+    "NIFTY": ["ind_nifty50list.csv"],
+    "INFRA": ["ind_niftyinfralist.csv"],
+    "PSU BANK": ["ind_niftypsubanklist.csv"],
+    "OIL & GAS": ["ind_niftyoilgaslist.csv"],
+    "MIDCAP": ["ind_niftymidcapselectlist.csv"],
+    "SERVICES": ["ind_niftyservicelist.csv"],
+    "CAPITAL MRKT": ["ind_niftycapitalmarketslist.csv", "ind_niftycapitalmarketlist.csv"],
+    "FMCG": ["ind_niftyfmcglist.csv"],
+    "COMMODITIES": ["ind_niftycommoditieslist.csv"],
+    "HEALTHCARE": ["ind_niftyhealthcarelist.csv"],
+    "DEFENCE": ["ind_niftyindiadefencelist.csv", "ind_niftydefencelist.csv"],
+    "CONSR DURBL": ["ind_niftyconsumerdurableslist.csv"],
+    "ENERGY": ["ind_niftyenergylist.csv"],
+    "PHARMA": ["ind_niftypharmalist.csv"],
+    "CHEMICALS": ["ind_niftychemicalslist.csv", "ind_niftyindiachemicalslist.csv"],
+    "METAL": ["ind_niftymetallist.csv"],
+    "IT": ["ind_niftyitlist.csv"]
 }
 
 FALLBACK_SECTORS = {
     "NIFTY": ["RELIANCE", "TCS", "HDFCBANK", "ICICIBANK", "BHARTIARTL", "INFY", "SBIN", "LICI", "ITC", "HINDUNILVR", "LT", "BAJFINANCE", "HCLTECH", "MARUTI", "SUNPHARMA", "ADANIENT", "KOTAKBANK", "TITAN", "ONGC", "TATAMOTORS", "NTPC", "AXISBANK", "ADANIPORTS", "ULTRACEMCO", "ASIANPAINT", "COALINDIA", "BAJAJFINSV", "BAJAJ-AUTO", "POWERGRID", "NESTLEIND", "WIPRO", "M&M", "IOC", "JIOFIN", "HAL", "DLF", "BEL", "VBL", "TRENT", "ETERNAL", "JSWSTEEL", "TATASTEEL", "SIEMENS", "GRASIM", "TECHM", "HINDALCO", "SBILIFE", "HDFCLIFE", "DRREDDY", "CIPLA"],
     "PVT BANK": ["HDFCBANK", "ICICIBANK", "AXISBANK", "KOTAKBANK", "INDUSINDBK", "FEDERALBNK", "AUBANK", "IDFCFIRSTB", "BANDHANBNK", "RBLBANK"],
-    "MIDCAP": ["PERSISTENT", "COFORGE", "MPHASIS", "DIXON", "POLYCAB", "ASTRAL", "SUPREMEIND", "VOLTAS", "CUMMINSIND", "BHEL", "ASHOKLEY", "FEDERALBNK", "AUBANK", "IDFCFIRSTB", "LUPIN", "AUROPHARMA", "MAXHEALTH", "OBEROIRLTY", "PRESTIGE", "PETRONET", "PIIND", "SRF", "UPL", "CONCOR", "IRCTC", "INDHOTEL", "LTIM", "MRF", "PAGEIND", "JUBLFOOD"],
+    "MIDCAP": ["PERSISTENT", "COFORGE", "MPHASIS", "DIXON", "POLYCAB", "ASTRAL", "SUPREMEIND", "VOLTAS", "CUMMINSIND", "BHEL", "ASHOKLEY", "FEDERALBNK", "AUBANK", "IDFCFIRSTB", "LUPIN", "AUROPHARMA", "MAXHEALTH", "OBEROIRLTY", "PRESTIGE", "PETRONET", "PIIND", "SRF", "UPL", "CONCOR", "INDHOTEL"],
     "CAPITAL MRKT": ["BSE", "MCX", "CDSL", "ANGELONE", "CAMS", "HDFCAMC", "IEX", "NUVAMA", "360ONE"],
     "DEFENCE": ["HAL", "BEL", "MAZDOCK", "BDL", "SOLARINDS", "BHARATFORG", "ASTRAMICRO", "COCHINSHIP", "GRSE"],
     "CHEMICALS": ["SRF", "DEEPAKNTR", "PIIND", "UPL", "NAVINFLUOR", "ATUL", "AARTIIND", "TATACHEM", "COROMANDEL", "CHAMBLFERT", "GNFC", "FLUOROCHEM"]
@@ -72,40 +72,25 @@ FALLBACK_SECTORS = {
 
 @st.cache_data(ttl=86400)
 def load_live_nse_sectors():
-    sess = requests.Session()
-    hdrs = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Accept": "application/json, text/plain, /",
-        "Referer": "https://nseindia.com"
-    }
-    try:
-        sess.get("https://nseindia.com", headers=hdrs, timeout=8)
-    except Exception:
-        pass
-
     csv_base = "https://www." + "niftyindices" + ".com/IndexConstituent/"
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "text/csv,text/plain,/",
+        "Referer": "https://www." + "niftyindices" + ".com/"
+    }
     result = dict()
-
-    for sec, (nse_name, csv_name) in NSE_INDEX_EXACT.items():
+    for sec, csv_list in NSE_INDEX_EXACT.items():
         syms = list()
-        try:
-            api_url = "https://nseindia.com" + requests.utils.quote(nse_name)
-            r = sess.get(api_url, headers=hdrs, timeout=8)
-            if r.status_code == 200:
-                items = r.json().get("data", list())
-                syms = [str(it.get("symbol", "")).strip() for it in items if it.get("priority", 1) == 0 and str(it.get("symbol", "")).strip() != ""]
-        except Exception:
-            pass
-
-        if not syms:
+        for csv_name in csv_list:
             try:
-                r2 = requests.get(csv_base + csv_name, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
-                if r2.status_code == 200 and "Symbol" in r2.text:
-                    df_idx = pd.read_csv(io.StringIO(r2.text))
+                r = requests.get(csv_base + csv_name, headers=hdrs, timeout=10)
+                if r.status_code == 200 and "Symbol" in r.text:
+                    df_idx = pd.read_csv(io.StringIO(r.text))
                     syms = [str(x).strip() for x in df_idx["Symbol"].dropna().tolist() if str(x).strip() != ""]
+                    if syms:
+                        break
             except Exception:
                 pass
-
         result[sec] = syms if syms else FALLBACK_SECTORS.get(sec, list())
     return result
 
