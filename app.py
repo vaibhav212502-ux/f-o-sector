@@ -101,9 +101,8 @@ def fetch_market_data(mode_selected, token):
         if r.get("status") == "success":
             live_data.update(r.get("data", {}))
         else:
-        st.sidebar.error(f"Error: {r}")
-         break    
-          
+            st.sidebar.error(f"Error: {r}")
+            break
     rows = []
     for sym in valid_symbols:
         ikey = inst_map[sym]
