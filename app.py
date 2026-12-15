@@ -109,7 +109,7 @@ def fetch_market_data(mode_selected, token):
     rows = []
     for sym in valid_symbols:
         ikey = inst_map[sym]
-        q_info = live_data.get(ikey) or live_data.get(ikey.replace("|", ":"))
+       q_info = live_data.get(f"NSE_EQ:{sym}") or live_data.get(ikey) or live_data.get(ikey.replace("|", ":"))
         if not q_info:
             continue
         ltp = q_info.get("last_price", 0)
