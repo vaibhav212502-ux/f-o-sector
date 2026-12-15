@@ -37,7 +37,7 @@ import io
 
 NSE_INDEX_URLS = {
     "AUTO": "ind_niftyautolist.csv",
-    "PVT BANK": "ind_niftypvtbanklist.csv",
+    "PVT BANK": "ind_nifty_privatebanklist.csv",
     "FINNIFTY": "ind_niftyfinancelist.csv",
     "REALTY": "ind_niftyrealtylist.csv",
     "BANKNIFTY": "ind_niftybanklist.csv",
@@ -46,9 +46,9 @@ NSE_INDEX_URLS = {
     "INFRA": "ind_niftyinfralist.csv",
     "PSU BANK": "ind_niftypsubanklist.csv",
     "OIL & GAS": "ind_niftyoilgaslist.csv",
-    "MIDCAP": "ind_niftymidcapselectlist.csv",
+    "MIDCAP": "ind_niftymidcap50list.csv",
     "SERVICES": "ind_niftyservicelist.csv",
-    "CAPITAL MRKT": "ind_niftycapitalmarketlist.csv",
+    "CAPITAL MRKT": "ind_niftycapitalmarketslist.csv",
     "FMCG": "ind_niftyfmcglist.csv",
     "COMMODITIES": "ind_niftycommoditieslist.csv",
     "HEALTHCARE": "ind_niftyhealthcarelist.csv",
@@ -63,7 +63,12 @@ NSE_INDEX_URLS = {
 
 FALLBACK_SECTORS = {
     "NIFTY": ["RELIANCE", "TCS", "HDFCBANK", "ICICIBANK", "BHARTIARTL", "INFY", "SBIN", "LICI", "ITC", "HINDUNILVR", "LT", "BAJFINANCE", "HCLTECH", "MARUTI", "SUNPHARMA", "ADANIENT", "KOTAKBANK", "TITAN", "ONGC", "TATAMOTORS", "NTPC", "AXISBANK", "ADANIPORTS", "ULTRACEMCO", "ASIANPAINT", "COALINDIA", "BAJAJFINSV", "BAJAJ-AUTO", "POWERGRID", "NESTLEIND", "WIPRO", "M&M", "IOC", "JIOFIN", "HAL", "DLF", "BEL", "VBL", "TRENT", "ETERNAL", "JSWSTEEL", "TATASTEEL", "SIEMENS", "GRASIM", "TECHM", "HINDALCO", "SBILIFE", "HDFCLIFE", "DRREDDY", "CIPLA"],
-    "COMMODITIES": ["RELIANCE", "ULTRACEMCO", "JSWSTEEL", "TATASTEEL", "HINDALCO", "VEDL", "JINDALSTEL", "COALINDIA", "GRASIM", "AMBUJACEM", "ACC", "SHREECEM", "SRF", "PIIND", "UPL", "ONGC", "NMDC", "NATIONALUM", "SAIL", "HINDZINC", "DALBHARAT", "RAMCOCEM", "JKCEMENT", "TATACHEM", "DEEPAKNTR", "NAVINFLUOR", "COROMANDEL", "CHAMBLFERT"]
+    "COMMODITIES": ["RELIANCE", "ULTRACEMCO", "JSWSTEEL", "TATASTEEL", "HINDALCO", "VEDL", "JINDALSTEL", "COALINDIA", "GRASIM", "AMBUJACEM", "ACC", "SHREECEM", "SRF", "PIIND", "UPL", "ONGC", "NMDC", "NATIONALUM", "SAIL", "HINDZINC", "DALBHARAT", "RAMCOCEM", "JKCEMENT", "TATACHEM", "DEEPAKNTR", "NAVINFLUOR", "COROMANDEL", "CHAMBLFERT"],
+    "PVT BANK": ["HDFCBANK", "ICICIBANK", "AXISBANK", "KOTAKBANK", "INDUSINDBK", "FEDERALBNK", "AUBANK", "IDFCFIRSTB", "BANDHANBNK", "RBLBANK"],
+    "MIDCAP": ["PERSISTENT", "COFORGE", "MPHASIS", "DIXON", "POLYCAB", "ASTRAL", "SUPREMEIND", "VOLTAS", "CUMMINSIND", "BHEL", "ASHOKLEY", "FEDERALBNK", "AUBANK", "IDFCFIRSTB", "LUPIN", "AUROPHARMA", "MAXHEALTH", "OBEROIRLTY", "PRESTIGE", "PETRONET", "PIIND", "SRF", "UPL", "CONCOR", "IRCTC", "INDHOTEL", "LTIM", "MRF", "PAGEIND", "JUBLFOOD"],
+    "CAPITAL MRKT": ["BSE", "MCX", "CDSL", "ANGELONE", "CAMS", "HDFCAMC", "IEX", "NUVAMA", "360ONE"],
+    "DEFENCE": ["HAL", "BEL", "MAZDOCK", "BDL", "SOLARINDS", "BHARATFORG", "ASTRAMICRO", "COCHINSHIP", "GRSE"],
+    "CHEMICALS": ["SRF", "DEEPAKNTR", "PIIND", "UPL", "NAVINFLUOR", "ATUL", "AARTIIND", "TATACHEM", "COROMANDEL", "CHAMBLFERT", "GNFC", "FLUOROCHEM"]
 }
 
 @st.cache_data(ttl=86400)
