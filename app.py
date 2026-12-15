@@ -113,7 +113,7 @@ def fetch_market_data(mode_selected, token):
         if not q_info:
             continue
         ltp = q_info.get("last_price", 0)
-        prev_close = q_info.get("ohlc", {}).get("close", ltp)
+        prev_close = ltp - q_info.get("net_change", 0)
         today_vol = q_info.get("volume", 0)
         pct_chg = round(((ltp - prev_close) / prev_close) * 100, 2) if prev_close else 0.0
         h_url = f"{base_api}/historical-candle/{ikey}/day/{end_date}/{start_date}"
