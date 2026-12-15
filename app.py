@@ -134,7 +134,7 @@ def fetch_market_data(mode_selected, token):
         net_rvol = round(pct_chg * rvol, 2)
         rows.append({"Stock": sym, "LTP": ltp, "% Change": pct_chg, "RVOL": rvol, "Net RVOL": net_rvol})
     return pd.DataFrame(rows), False
-    @st.cache_data(ttl=15)
+@st.cache_data(ttl=15)
 def get_5min_candles_map(symbols_tuple, mode_sel, token):
     candles_dict = dict()
     if mode_sel == "Demo Mode (टेस्टिंग के लिए)" or not token:
