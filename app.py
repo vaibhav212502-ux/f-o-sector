@@ -64,13 +64,16 @@ if st.sidebar.button("🔄 डेटा रिफ्रेश करें"):
 def get_upstox_fno_instruments():
     inst_url = "https://assets." + "upstox" + ".com/market-quote/instruments/exchange/NSE.json.gz"
     try:
-        res = requests.get(inst_url, timeout=20)
+        res = requests.get(inst_url, timeout=25)
         data = json.loads(gzip.decompress(res.content))
         df = pd.DataFrame(data)
-        fno_symbols = set(df[df['segment'] == 'NSE_FO']['underlying_symbol'].dropna().unique())
+        fo_df = df[df['segment'] == 'NSE_FO']
+        col_name = 'asset_symbol' if 'asset_symbol' in fo_df.columns else 'underlying_symbol'
+        fno_symbols = set(fo_df[col_name].dropna().unique())
         eq_df = df[(df['segment'] == 'NSE_EQ') & (df['trading_symbol'].isin(fno_symbols))]
         return dict(zip(eq_df['trading_symbol'], eq_df['instrument_key']))
-    except Exception:
+    except Exception as e:
+        st.sidebar.error(f"Master File Error: {e}")
         return {}
 
 @st.cache_data(ttl=15)
