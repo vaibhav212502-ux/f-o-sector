@@ -88,7 +88,7 @@ def fetch_market_data(mode_selected, token):
 
     inst_map = get_upstox_fno_instruments()
     valid_symbols = [s for s in all_symbols if s in inst_map]
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+    headers = {"Authorization": f"Bearer {token.strip()}", "Accept": "application/json"}
     end_date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
     start_date = (datetime.now() - timedelta(days=38)).strftime("%Y-%m-%d")
     keys_list = [inst_map[s] for s in valid_symbols]
@@ -100,7 +100,10 @@ def fetch_market_data(mode_selected, token):
         r = requests.get(q_url, headers=headers).json()
         if r.get("status") == "success":
             live_data.update(r.get("data", {}))
-
+        else:
+        st.sidebar.error(f"Error: {r}")
+         break    
+          
     rows = []
     for sym in valid_symbols:
         ikey = inst_map[sym]
